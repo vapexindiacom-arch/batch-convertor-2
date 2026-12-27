@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Dispatch · Shopify Shipping Converter</title>
+<link rel="stylesheet" href="styles.css">
+<script src="converter.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="wordmark"><span class="mark" aria-hidden="true"></span>Dispatch</div>
+  <span class="masthead-note">Shopify Shipping Converter</span>
+</header>
+<main>
+  <section class="intro" aria-labelledby="workspace-title">
+    <div>
+      <h1 id="workspace-title">Sort your shipping batch.</h1>
+      <p>Upload a merged Shopify Orders CSV. Verify manual payments before downloading the carrier files.</p>
+    </div>
+    <label class="file">
+      <span class="file-icon" aria-hidden="true">CSV</span>
+      <span><strong>Upload order CSVs</strong><small>One merged file or multiple exports</small></span>
+      <input id="order-files" type="file" accept=".csv,text/csv" multiple>
+    </label>
+    <p id="file-message" class="hint" role="status" hidden></p>
+  </section>
+  <details id="held-details" class="holds" hidden>
+    <summary id="held-summary">Orders needing review</summary>
+    <ul id="held-orders"></ul>
+  </details>
+  <nav class="queue-nav" id="queue-nav" aria-label="Export sections" hidden></nav>
+  <div id="sections" class="sections"></div>
+</main>
+<footer class="site-footer">Order files are processed in your browser. Shipments are booked in your carrier’s portal.</footer>
+
+<template id="queue-template">
+  <section class="queue">
+    <div class="queue-header">
+      <div><h2 data-part="title"></h2><p class="queue-caption" data-part="caption"></p></div>
+      <p class="queue-count" data-part="count" role="status">0 assigned</p>
+    </div>
+    <div data-part="body" hidden>
+      <details class="settings" data-part="settings">
+        <summary>Delhivery shipping settings</summary>
+        <div class="columns">
+          <label class="setting">Pickup location<input data-part="pickup" type="text" readonly></label>
+          <label class="setting">Transport mode<select data-part="transport"><option value="">Choose a mode</option><option>Surface</option><option>Express</option></select></label>
+        </div>
+      </details>
+      <div class="search-area" data-part="search-area" hidden>
+        <label class="setting" data-part="bulk-setting" hidden>Apply when selecting
+          <select data-part="bulk-route"><option value="express-manual">₹99 advance paid · Express COD</option><option value="express-standard">Advance unpaid · Standard COD +₹130</option></select>
+        </label>
+        <div class="picker">
+          <label class="setting">Search order IDs
+            <input data-part="search" type="text" placeholder="e.g. #1042 #1051 #1080" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="picker-actions">
+            <span class="hint">Paste order IDs separated by spaces.</span>
+            <button data-part="toggle-search" class="quiet" type="button" aria-expanded="false">Browse orders</button>
+          </div>
+          <div class="search-panel" data-part="search-panel" hidden>
+            <div class="search-header">
+              <p class="hint" data-part="search-count" role="status"></p>
+              <button data-part="select-all" class="quiet" type="button">Select all results</button>
+            </div>
+            <div class="matches" data-part="matches"></div>
+          </div>
+        </div>
+      </div>
+      <p class="empty hint" data-part="empty"></p>
+      <details class="order-review" data-part="order-review">
+        <summary>Review assigned orders</summary>
+        <div class="scroll" tabindex="0" aria-label="Assigned orders"><table>
+          <thead><tr><th>Order</th><th>Source and payment</th><th>Order value</th><th>Export as</th><th data-part="cod-heading">COD to collect</th><th>Weight (g)</th><th>Dimensions (cm)<br>L × B × H</th></tr></thead>
+          <tbody data-part="orders"></tbody>
+        </table></div>
+        <p class="hint">Adjust the default weight and dimensions to match the packed parcel.</p>
+      </details>
+      <details class="product-review" data-part="product-review">
+        <summary>Product descriptions and SKUs</summary>
+        <div class="controls" data-part="copy-tools" hidden><button data-part="copy" type="button">Copy first description to selected products</button><span data-part="copy-status" class="hint" role="status"></span></div>
+        <div class="scroll" tabindex="0" aria-label="Product descriptions"><table>
+          <thead><tr><th>Product</th><th data-part="sku-heading">SKU</th><th>Accurate contents name</th></tr></thead>
+          <tbody data-part="products"></tbody>
+        </table></div>
+        <p class="hint">Use the existing carrier catalog SKU if the item is already listed.</p>
+      </details>
+    </div>
+    <div class="queue-footer">
+      <div class="controls">
+        <button data-part="validate" type="button" disabled>Validate and preview</button>
+        <button data-part="download" class="primary" type="button" disabled>Download CSV</button>
+      </div>
+      <div data-part="result" role="status" hidden></div>
+      <details data-part="preview" hidden>
+        <summary>CSV preview</summary>
+        <div class="scroll" tabindex="0" aria-label="CSV preview"><table data-part="output"></table></div>
+      </details>
+    </div>
+  </section>
+</template>
+</body>
+</html>
